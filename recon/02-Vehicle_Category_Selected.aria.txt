@@ -1,0 +1,96 @@
+- navigation:
+  - link "Vizza Insurance":
+    - /url: /
+    - img "Vizza Insurance"
+  - list:
+    - listitem:
+      - link "Home":
+        - /url: /home
+        - text: Home
+        - img
+    - listitem:
+      - link "Online Insurance":
+        - /url: /home
+        - text: Online Insurance
+        - img
+    - listitem:
+      - link "Life Insurance":
+        - /url: /home
+        - text: Life Insurance
+        - img
+    - listitem:
+      - link "General Insurance":
+        - /url: /home
+        - text: General Insurance
+        - img
+    - listitem:
+      - link "POS Login":
+        - /url: /pos-portal
+    - listitem:
+      - link "Policy Login":
+        - /url: /policy-login
+    - listitem:
+      - link "Customer Login":
+        - /url: /customer-login
+    - listitem:
+      - button "More":
+        - text: More
+        - img
+  - button "Change site design": Theme
+  - button "Login":
+    - img
+    - text: Login
+    - img
+- main:
+  - heading "Motor Insurance" [level=4]
+  - button "Back to vehicle types"
+  - heading "Goods Carrying Vehicle" [level=6]
+  - button "Home"
+  - separator
+  - text: "1 Vehicle 2 Owner I have registration number New / Pre-purchase (no number yet) Coverage Type Comprehensive · OD + TP Third Party · TP only Policy Structure: 1 yr OD + 1 yr TP Policy & Previous Details Registration Number"
+  - textbox "Registration Number":
+    - /placeholder: e.g. KA01AB1234
+  - paragraph: Press Enter or Tab to auto-fill make / model
+  - text: Registration Date
+  - textbox "Registration Date"
+  - text: Previous Policy End Date
+  - textbox "Previous Policy End Date"
+  - paragraph: Auto-filled from RC lookup (insurer.validUpto). Edit if incorrect.
+  - text: Previous Policy Type
+  - combobox "Previous Policy Type Comprehensive (1OD + 1TP)": Comprehensive (1OD + 1TP)
+  - text: Previous Insurer
+  - combobox "Previous Insurer"
+  - paragraph: Not found in the RC — select the previous insurer.
+  - text: Ownership changed in last 12 months
+  - combobox "Ownership changed in last 12 months No": "No"
+  - text: Claim filed in previous policy
+  - combobox "Claim filed in previous policy"
+  - text: Previous NCB
+  - combobox "Previous NCB"
+  - paragraph: No-Claim Bonus % from your previous policy
+  - text: Vehicle Details Year of Manufacture
+  - combobox "Year of Manufacture 2026": "2026"
+  - text: Chassis No
+  - textbox "Chassis No"
+  - text: Engine No
+  - textbox "Engine No"
+  - text: Policy Start Date
+  - textbox "Policy Start Date": 2026-12-06
+  - text: Policy End Date
+  - textbox "Policy End Date": 2027-12-05
+  - text: Registered To
+  - combobox "Registered To Individual": Individual
+  - text: Vehicle Category
+  - combobox "Vehicle Category"
+  - text: Make
+  - combobox "Make"
+  - text: Model
+  - combobox "Model" [disabled]
+  - text: Fuel Type
+  - combobox "Fuel Type Petrol": Petrol
+  - text: RTO Code (e.g. KA01)
+  - textbox "RTO Code (e.g. KA01)"
+  - button "Continue"
+  - text: Vizza Insurance Broking Services Pvt Ltd © 2018-2026. All Rights Reserved.
+- button "Open assistant"
+- button "Open Copilot"

@@ -1,0 +1,158 @@
+
+===== 01-Motor_Home.json =====
+URL: https://dynamicform.vizzainsurance.com/motor-insurance-page
+TITLE: Vizza Insurance
+ - a | id=horizontal-menu-item-1 | text="Home"
+ - a | id=horizontal-menu-item-2 | text="Online Insurance"
+ - a | id=horizontal-menu-item-9 | text="Life Insurance"
+ - a | id=horizontal-menu-item-22 | text="General Insurance"
+ - a | id=horizontal-menu-item-login-pos | text="POS Login"
+ - a | id=horizontal-menu-item-login-policy | text="Policy Login"
+ - a | id=horizontal-menu-item-login-customer | text="Customer Login"
+ - button[button] | text="More"
+ - button[button] | aria="Change site design" | text="Theme"
+ - button[button] | text="Login"
+ - button[button] | text="Two Wheeler Bikes, scooters & mopeds"
+ - button[button] | text="Private Car Hatchback, sedan & SUV"
+ - button[button] | text="GCV Goods carrying vehicles"
+ - button[button] | text="PCV Passenger carrying vehicles"
+ - button[button] | text="Breakin Lapsed policy renewal"
+ - button[button] | text="Continue"
+ - button[button] | aria="Open assistant"
+ - button[button] | aria="Open Copilot"
+
+===== 02-Vehicle_Category_Selected.json =====
+URL: https://dynamicform.vizzainsurance.com/motor-insurance-page
+TITLE: Vizza Insurance
+ - a | id=horizontal-menu-item-1 | text="Home"
+ - a | id=horizontal-menu-item-2 | text="Online Insurance"
+ - a | id=horizontal-menu-item-9 | text="Life Insurance"
+ - a | id=horizontal-menu-item-22 | text="General Insurance"
+ - a | id=horizontal-menu-item-login-pos | text="POS Login"
+ - a | id=horizontal-menu-item-login-policy | text="Policy Login"
+ - a | id=horizontal-menu-item-login-customer | text="Customer Login"
+ - button[button] | text="More"
+ - button[button] | aria="Change site design" | text="Theme"
+ - button[button] | text="Login"
+ - button[button] | aria="Back to vehicle types"
+ - button[button] | aria="Home"
+ - input[text] | id=:r4: | ph="e.g. KA01AB1234"
+ - input[date] | id=:r5:
+ - input[date] | id=:r6:
+ - input | text="comprehensive"
+ - input
+ - input | text="no"
+ - input
+ - input
+ - input | text="2026"
+ - input[text] | id=:ri:
+ - input[text] | id=:rj:
+ - input[date] | id=:rk: | text="2026-12-06"
+ - input[date] | id=:rl: | text="2027-12-05"
+ - input | text="individual"
+ - input
+ - input[text] | role=combobox | id=:rq:
+ - input[text] | role=combobox | id=:rs:
+ - input | text="Petrol"
+ - input[text] | id=:r10:
+ - button[button] | text="Continue"
+ - button[button] | aria="Open assistant"
+ - button[button] | aria="Open Copilot"
+
+===== 03-Registration Number_Entered.json =====
+URL: https://dynamicform.vizzainsurance.com/motor-insurance-page
+TITLE: Vizza Insurance
+ - a | id=horizontal-menu-item-1 | text="Home"
+ - a | id=horizontal-menu-item-2 | text="Online Insurance"
+ - a | id=horizontal-menu-item-9 | text="Life Insurance"
+ - a | id=horizontal-menu-item-22 | text="General Insurance"
+ - a | id=horizontal-menu-item-login-pos | text="POS Login"
+ - a | id=horizontal-menu-item-login-policy | text="Policy Login"
+ - a | id=horizontal-menu-item-login-customer | text="Customer Login"
+ - button[button] | text="More"
+ - button[button] | aria="Change site design" | text="Theme"
+ - button[button] | text="Login"
+ - button[button] | aria="Back to vehicle types"
+ - button[button] | aria="Home"
+ - input[text] | id=:r4: | ph="e.g. KA01AB1234" | text="TN39AU7818"
+ - input[date] | id=:r5: | text="2009-06-11"
+ - input[date] | id=:r6: | text="2026-07-10"
+ - input | text="comprehensive"
+ - input | text="THE ORIENTAL INSURANCE CO. LTD."
+ - input | text="no"
+ - input
+ - input | text="0"
+ - input | text="2009"
+ - input[text] | id=:ri: | text="MAIRZ2GAA911530046"
+ - input[text] | id=:rj: | text="GA91DI7026"
+ - input[date] | id=:rk: | text="2026-12-06"
+ - input[date] | id=:rl: | text="2027-12-05"
+ - input | text="individual"
+ - input
+ - input[text] | role=combobox | id=:rq: | text="MAHINDRA &amp; MAHINDRA LIMITED"
+ - button[button] | aria="Clear"
+ - input[text] | role=combobox | id=:rs: | text="MAXXBS2"
+ - button[button] | aria="Clear"
+ - input | text="Diesel"
+ - input[text] | id=:r10: | text="TN39"
+ - button[button] | text="Continue"
+ - button[button] | aria="Open assistant"
+ - button[button] | aria="Open Copilot"
+
+===== 04-Vehicle and Owner details entered.json =====
+URL: https://dynamicform.vizzainsurance.com/motor-insurance-page
+TITLE: Vizza Insurance
+ - a | id=horizontal-menu-item-1 | text="Home"
+ - a | id=horizontal-menu-item-2 | text="Online Insurance"
+ - a | id=horizontal-menu-item-9 | text="Life Insurance"
+ - a | id=horizontal-menu-item-22 | text="General Insurance"
+ - a | id=horizontal-menu-item-login-pos | text="POS Login"
+ - a | id=horizontal-menu-item-login-policy | text="Policy Login"
+ - a | id=horizontal-menu-item-login-customer | text="Customer Login"
+ - button[button] | text="More"
+ - button[button] | aria="Change site design" | text="Theme"
+ - button[button] | text="Login"
+ - button[button] | aria="Back to vehicle types"
+ - button[button] | aria="Home"
+ - input[text] | id=:r12: | text="Priya"
+ - input[text] | id=:r13: | text="9874651323"
+ - input[text] | id=:r14:
+ - input[text] | id=:r15: | ph="House / flat no., building, street" | text="208/FM3 A M A NAGAR, NIZAM COLONY"
+ - input[text] | id=:r16: | ph="Area / locality, city" | text="PUDUKKOTTAI, Pudukkottai-622001"
+ - input[text] | id=:r17: | ph="Landmark, district, state"
+ - input[text] | id=:r18: | text="622001"
+ - button[button] | text="Back"
+ - button[button] | text="View Quotes"
+ - button[button] | aria="Open assistant"
+ - button[button] | aria="Open Copilot"
+
+===== 05-Quotes shown.json =====
+URL: https://dynamicform.vizzainsurance.com/motor-product-listing
+TITLE: Vizza Insurance
+ - a | id=horizontal-menu-item-1 | text="Home"
+ - a | id=horizontal-menu-item-2 | text="Online Insurance"
+ - a | id=horizontal-menu-item-9 | text="Life Insurance"
+ - a | id=horizontal-menu-item-22 | text="General Insurance"
+ - a | id=horizontal-menu-item-login-pos | text="POS Login"
+ - a | id=horizontal-menu-item-login-policy | text="Policy Login"
+ - a | id=horizontal-menu-item-login-customer | text="Customer Login"
+ - button[button] | text="More"
+ - button[button] | aria="Change site design" | text="Theme"
+ - button[button] | text="Login"
+ - button[button] | text="Edit Details"
+ - input
+ - button[button] | aria="Why no quote from RELIANCE"
+ - button[button] | aria="Why no quote from ICICI Lombard General Insurance"
+ - button[button] | aria="Why no quote from Bajaj Allianz General Insurance"
+ - button[button] | aria="Why no quote from Liberty General Insurance"
+ - button[button] | aria="Why no quote from Future Generali"
+ - button[button] | aria="Why no quote from GoDigit"
+ - button[button] | aria="Why no quote from Shriram general insurance"
+ - button[button] | aria="Why no quote from Magma Hdi"
+ - button[button] | aria="Why no quote from Universal Sompo"
+ - button[button] | aria="Why no quote from Cholamandalam MS General Insurance"
+ - button[button] | aria="Why no quote from United India"
+ - button[button] | aria="Why no quote from National Insurance"
+ - button[button] | aria="Why no quote from Royal Sundharam"
+ - button[button] | aria="Open assistant"
+ - button[button] | aria="Open Copilot"

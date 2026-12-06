@@ -1,0 +1,123 @@
+- navigation:
+  - link "Vizza Insurance":
+    - /url: /
+    - img "Vizza Insurance"
+  - list:
+    - listitem:
+      - link "Home":
+        - /url: /home
+        - text: Home
+        - img
+    - listitem:
+      - link "Online Insurance":
+        - /url: /home
+        - text: Online Insurance
+        - img
+    - listitem:
+      - link "Life Insurance":
+        - /url: /home
+        - text: Life Insurance
+        - img
+    - listitem:
+      - link "General Insurance":
+        - /url: /home
+        - text: General Insurance
+        - img
+    - listitem:
+      - link "POS Login":
+        - /url: /pos-portal
+    - listitem:
+      - link "Policy Login":
+        - /url: /policy-login
+    - listitem:
+      - link "Customer Login":
+        - /url: /customer-login
+    - listitem:
+      - button "More":
+        - text: More
+        - img
+  - button "Change site design": Theme
+  - button "Login":
+    - img
+    - text: Login
+    - img
+- main:
+  - heading "Goods Carrying Vehicle (GCV) Insurance" [level=5]
+  - paragraph: Compare and buy the best commercial vehicle insurance plans
+  - paragraph: Vehicle
+  - paragraph: MAHINDRA &amp; MAHINDRA LIMITED MAXXBS2
+  - separator
+  - paragraph: Reg. No
+  - paragraph: TN39AU7818
+  - separator
+  - paragraph: Registration
+  - paragraph: 2009-06-11
+  - separator
+  - paragraph: Fuel Type
+  - paragraph: Diesel
+  - separator
+  - paragraph: Owner
+  - paragraph: Priya
+  - separator
+  - paragraph: Mobile
+  - paragraph: "9874651323"
+  - button "Edit Details"
+  - text: 1 yr OD + 1 yr TP Company
+  - combobox "Company"
+  - paragraph: 13 plans found
+  - heading "No quote available right now (13)" [level=6]
+  - text: REL
+  - heading "Relaince GCCV" [level=6]
+  - text: RELIANCE
+  - button "Why no quote from RELIANCE"
+  - text: ICI
+  - heading "ICICI GCCV" [level=6]
+  - text: ICICI Lombard General Insurance
+  - button "Why no quote from ICICI Lombard General Insurance"
+  - text: BAJ
+  - heading "GCCV" [level=6]
+  - text: Bajaj Allianz General Insurance
+  - button "Why no quote from Bajaj Allianz General Insurance"
+  - text: LIB
+  - heading "GCCV" [level=6]
+  - text: Liberty General Insurance
+  - button "Why no quote from Liberty General Insurance"
+  - text: FUT
+  - heading "GCCV" [level=6]
+  - text: Future Generali
+  - button "Why no quote from Future Generali"
+  - text: GOD
+  - heading "GCCV" [level=6]
+  - text: GoDigit
+  - button "Why no quote from GoDigit"
+  - text: SHR
+  - heading "Shriram GCCV" [level=6]
+  - text: Shriram general insurance
+  - button "Why no quote from Shriram general insurance"
+  - text: MAG
+  - heading "GCCV" [level=6]
+  - text: Magma Hdi
+  - button "Why no quote from Magma Hdi"
+  - text: UNI
+  - heading "Universal Sampoo GCCV" [level=6]
+  - text: Universal Sompo
+  - button "Why no quote from Universal Sompo"
+  - text: CHO
+  - heading "GCCV" [level=6]
+  - text: Cholamandalam MS General Insurance
+  - button "Why no quote from Cholamandalam MS General Insurance"
+  - text: UNI
+  - heading "GCCV" [level=6]
+  - text: United India
+  - button "Why no quote from United India"
+  - text: NAT
+  - heading "National GCCV" [level=6]
+  - text: National Insurance
+  - button "Why no quote from National Insurance"
+  - text: ROY
+  - heading "GCCV" [level=6]
+  - text: Royal Sundharam
+  - button "Why no quote from Royal Sundharam"
+  - text: Vizza Insurance Broking Services Pvt Ltd © 2018-2026. All Rights Reserved.
+- button "Open assistant"
+- button "Open Copilot"

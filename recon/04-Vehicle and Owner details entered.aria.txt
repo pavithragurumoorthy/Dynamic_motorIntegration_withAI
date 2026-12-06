@@ -1,0 +1,75 @@
+- navigation:
+  - link "Vizza Insurance":
+    - /url: /
+    - img "Vizza Insurance"
+  - list:
+    - listitem:
+      - link "Home":
+        - /url: /home
+        - text: Home
+        - img
+    - listitem:
+      - link "Online Insurance":
+        - /url: /home
+        - text: Online Insurance
+        - img
+    - listitem:
+      - link "Life Insurance":
+        - /url: /home
+        - text: Life Insurance
+        - img
+    - listitem:
+      - link "General Insurance":
+        - /url: /home
+        - text: General Insurance
+        - img
+    - listitem:
+      - link "POS Login":
+        - /url: /pos-portal
+    - listitem:
+      - link "Policy Login":
+        - /url: /policy-login
+    - listitem:
+      - link "Customer Login":
+        - /url: /customer-login
+    - listitem:
+      - button "More":
+        - text: More
+        - img
+  - button "Change site design": Theme
+  - button "Login":
+    - img
+    - text: Login
+    - img
+- main:
+  - heading "Motor Insurance" [level=4]
+  - button "Back to vehicle types"
+  - heading "Goods Carrying Vehicle" [level=6]
+  - button "Home"
+  - separator
+  - text: Vehicle 2 Owner Owner Details Full Name
+  - textbox "Full Name": Priya
+  - text: Mobile Number
+  - textbox "Mobile Number": "9874651323"
+  - text: Email (optional)
+  - textbox "Email (optional)"
+  - text: Address Line 1
+  - textbox "Address Line 1":
+    - /placeholder: House / flat no., building, street
+    - text: 208/FM3 A M A NAGAR, NIZAM COLONY
+  - paragraph: Auto-filled from RC lookup. Edit if incorrect.
+  - text: Address Line 2
+  - textbox "Address Line 2":
+    - /placeholder: Area / locality, city
+    - text: PUDUKKOTTAI, Pudukkottai-622001
+  - text: Address Line 3 (optional)
+  - textbox "Address Line 3 (optional)":
+    - /placeholder: Landmark, district, state
+  - text: Pincode
+  - textbox "Pincode": "622001"
+  - paragraph: Auto-filled from RC lookup. Edit if incorrect.
+  - button "Back"
+  - button "View Quotes"
+  - text: Vizza Insurance Broking Services Pvt Ltd © 2018-2026. All Rights Reserved.
+- button "Open assistant"
+- button "Open Copilot"

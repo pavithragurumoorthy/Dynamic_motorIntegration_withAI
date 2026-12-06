@@ -1,0 +1,58 @@
+- navigation:
+  - link "Vizza Insurance":
+    - /url: /
+    - img "Vizza Insurance"
+  - list:
+    - listitem:
+      - link "Home":
+        - /url: /home
+        - text: Home
+        - img
+    - listitem:
+      - link "Online Insurance":
+        - /url: /home
+        - text: Online Insurance
+        - img
+    - listitem:
+      - link "Life Insurance":
+        - /url: /home
+        - text: Life Insurance
+        - img
+    - listitem:
+      - link "General Insurance":
+        - /url: /home
+        - text: General Insurance
+        - img
+    - listitem:
+      - link "POS Login":
+        - /url: /pos-portal
+    - listitem:
+      - link "Policy Login":
+        - /url: /policy-login
+    - listitem:
+      - link "Customer Login":
+        - /url: /customer-login
+    - listitem:
+      - button "More":
+        - text: More
+        - img
+  - button "Change site design": Theme
+  - button "Login":
+    - img
+    - text: Login
+    - img
+- main:
+  - img
+  - img
+  - img
+  - img
+  - text: Motor Insurance Compare & buy in minutes 4.8 rated IRDAI approved 0 of 4 01 What type of vehicle do you want to insure? Select your vehicle category — we'll find the best plans for you.
+  - button "Two Wheeler Bikes, scooters & mopeds"
+  - button "Private Car Hatchback, sedan & SUV"
+  - button "GCV Goods carrying vehicles"
+  - button "PCV Passenger carrying vehicles"
+  - button "Breakin Lapsed policy renewal"
+  - button "Continue"
+  - text: Vizza Insurance Broking Services Pvt Ltd © 2018-2026. All Rights Reserved.
+- button "Open assistant"
+- button "Open Copilot"
