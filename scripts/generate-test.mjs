@@ -42,7 +42,7 @@ const recon = fs.existsSync('recon')
 
 const SYSTEM = `You write Playwright tests in JavaScript (ES modules) for the Vizza motor insurance portal (baseURL is set in the config).
 Rules:
-- Follow the REFERENCE SPEC's structure: read Excel rows with readRows('data/motor-data.xlsx') and create one test per row.
+- Follow the REFERENCE SPEC's structure: read Excel rows with readRows('data/Working Registration Numbers.xlsx') and create one test per row.
 - Excel keys (lowercase): regno, vehiclecategory, claimfiled, ownername, mobile, email, landmark. Never hard-code personal data.
 - The top-level vehicle category comes from process.env.CATEGORY with the same guard as the reference.
 - For dropdowns use: import { pickOption } from '../../utils/helpers.js' (do not redefine it).

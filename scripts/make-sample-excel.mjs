@@ -12,5 +12,5 @@ ws.columns = [
   { header: 'Landmark', key: 'landmark', width: 30 },
 ];
 ws.addRow({ regno: 'TN39AU7818', name: 'Priya', mobile: '9874651323', email: 'priya@example.com', landmark: 'Pudukkottai, Tamil Nadu' });
-await wb.xlsx.writeFile('data/motor-data.xlsx');
-console.log('created data/motor-data.xlsx');
+await wb.xlsx.writeFile('data/Working Registration Numbers.xlsx');
+console.log('created data/Working Registration Numbers.xlsx');

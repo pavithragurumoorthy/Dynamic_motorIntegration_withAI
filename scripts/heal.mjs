@@ -80,7 +80,7 @@ for (let run = 1; run <= MAX_HEALS + 1; run++) {
   const entry = { run, result: 'fail', category: r.category, confidence: r.confidence, summary: r.summary };
   log.push(entry);
 
-  if (!HEALABLE.includes(r.category) || Number(r.confidence) < MIN_CONFIDENCE) {
+  if (!HEALABLE.includes(r.category) || Number(r.confidence) < MIN_CONFIDENCE || String(d.provider).startsWith('ollama')) {
     entry.action = `no patch: ${r.category} (confidence ${r.confidence}) is not auto-healable. Suggested fix: ${r.fix?.description}`;
     console.log(`\n${entry.action}`);
     break;
