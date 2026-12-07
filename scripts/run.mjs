@@ -1,7 +1,7 @@
 import readline from 'node:readline/promises';
 import { spawn } from 'node:child_process';
 
-const categories = ['Two Wheeler', 'Private Car', 'GCV', 'PCV', 'Breakin'];
+const categories = ['Two Wheeler', 'Private Car', 'GCV', 'PCV', 'Breakin', 'ALL'];
 
 const argv = process.argv.slice(2);
 const flags = argv.filter((a) => a.startsWith('--'));
@@ -13,7 +13,9 @@ let headed = flags.includes('--headed');
 if (!category) {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   console.log('\nVehicle category select pannunga:');
-  categories.forEach((c, i) => console.log(`  ${i + 1}. ${c}`));
+  categories.forEach((c, i) =>
+    console.log(`  ${i + 1}. ${c === 'ALL' ? 'ALL (use Product column from Excel for every row)' : c}`)
+  );
   const pick = Number(await rl.question('\nNumber: '));
   category = categories[pick - 1];
   if (!category) {

@@ -13,6 +13,10 @@ export function redact(text) {
   return String(text)
     // typed / auto-filled textbox values (names, addresses, chassis...) -> keep only "filled"
     .replace(/^(\s*- textbox\b[^\n]*?):[ \t]+\S[^\n]*$/gm, '$1: [FILLED]')
+    // value shown as a "text:" child under a textbox with a placeholder (e.g. auto-filled address)
+    .replace(/(^[ \t]*- \/placeholder:[^\n]*\n[ \t]*- text:)[^\n]*/gm, '$1 [FILLED]')
+    // owner name paragraph on the quotes page
+    .replace(/(- paragraph: Owner\n(?:[ \t]*- separator\n)?[ \t]*- paragraph:)[^\n]*/g, '$1 [NAME]')
     .replace(/\b[6-9]\d{9}\b/g, '[MOBILE]')
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[EMAIL]')
     .replace(/(?<!e\.g\. )\b[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{4}\b/g, '[REGNO]')

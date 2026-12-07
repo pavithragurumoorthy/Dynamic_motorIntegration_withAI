@@ -5,10 +5,13 @@ const OUT = 'reports';
 const DETAILS = path.join(OUT, 'quote-details');
 const CSV = path.join(OUT, 'quote-results.csv');
 const ERROR_SELECTOR = '[role="alert"], .MuiAlert-message, .MuiSnackbarContent-message, .Mui-error';
+const PLAN = /\b(Comprehensive|Third Party|Own Damage|Standalone)\b/i;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const money = (m) => (m ? m[1].replace(/\s+/g, '') : '');
+const digits = (s) => Number(String(s || '').replace(/[^\d]/g, '')) || 0;
 
-// Install BEFORE clicking View Quotes: records error text even if a toast disappears quickly
+// Install BEFORE clicking: records error text even if a toast disappears quickly
 export async function startErrorWatch(page) {
   await page.evaluate((sel) => {
     window.__seenErrors = new Set();
@@ -37,29 +40,74 @@ export async function getSeenErrors(page) {
       return [...out].slice(0, 15);
     }, ERROR_SELECTOR);
   } catch {
-    return []; // page may already be closed
+    return [];
   }
 }
 
-// Wait until the quotes page stops changing (and no spinner is visible)
-async function waitForQuotesToSettle(page, maxMs = 45_000, stableFor = 3) {
+async function counts(page) {
+  return page.evaluate(() => {
+    const btns = [...document.querySelectorAll('button')];
+    return {
+      buy: btns.filter((b) => /^\s*Buy Now\s*$/i.test(b.innerText || '')).length,
+      noq: document.querySelectorAll('button[aria-label^="Why no quote"]').length,
+      len: document.body.innerText.length,
+      loading: !!document.querySelector('[role="progressbar"]'),
+    };
+  });
+}
+
+// Wait until quotes stop changing (some insurers answer late)
+async function waitForQuotesToSettle(page, maxMs = 90_000, stableFor = 5) {
   let last = '';
   let stable = 0;
   const start = Date.now();
   while (Date.now() - start < maxMs) {
-    const state = await page.evaluate(() => ({
-      sig:
-        document.body.innerText.length +
-        '|' +
-        document.querySelectorAll('button[aria-label^="Why no quote"]').length,
-      loading: !!document.querySelector('[role="progressbar"]'),
-    }));
-    stable = state.sig === last ? stable + 1 : 0;
-    last = state.sig;
-    if (stable >= stableFor && !state.loading) return true;
+    const c = await counts(page);
+    const sig = `${c.buy}|${c.noq}|${c.len}`;
+    const hasContent = c.buy + c.noq > 0;
+    stable = sig === last && hasContent ? stable + 1 : 0;
+    last = sig;
+    if (stable >= stableFor && !c.loading) return true;
     await sleep(1000);
   }
   return false;
+}
+
+function parseCard(raw) {
+  const lines = raw.split('\n').map((l) => l.trim()).filter(Boolean);
+  const flat = lines.join(' ');
+  let insurer = '';
+  const i = lines.findIndex((l) => PLAN.test(l));
+  if (i >= 0) {
+    const prefix = lines[i].split(PLAN)[0].trim();
+    insurer = prefix || lines[i - 1] || '';
+  }
+  return {
+    insurer,
+    premium: money(flat.match(/Premium\s*(₹\s?[\d,]+)/i)),
+    idv: money(flat.match(/IDV\s*\(Cover Value\)\s*(₹\s?[\d,]+)/i)),
+    od: money(flat.match(/OD:\s*(₹\s?[\d,]+)/i)),
+    tp: money(flat.match(/TP:\s*(₹\s?[\d,]+)/i)),
+    text: flat.slice(0, 300),
+  };
+}
+
+// One quote card = smallest container that holds exactly one "Buy Now" button
+async function collectQuotes(page) {
+  const cards = await page.evaluate(() => {
+    const isBuy = (b) => /^\s*Buy Now\s*$/i.test(b.innerText || '');
+    return [...document.querySelectorAll('button')].filter(isBuy).map((b) => {
+      let card = b;
+      while (card.parentElement) {
+        const p = card.parentElement;
+        const nBuy = [...p.querySelectorAll('button')].filter(isBuy).length;
+        if (nBuy > 1 || (p.innerText || '').length > 1200) break;
+        card = p;
+      }
+      return card.innerText || '';
+    });
+  });
+  return cards.map(parseCard);
 }
 
 async function collectNoQuote(page) {
@@ -87,6 +135,18 @@ async function collectNoQuote(page) {
   return result;
 }
 
+function expectedStatus(insurer, quotes, noQuote) {
+  if (!insurer) return null;
+  const key = insurer.toLowerCase();
+  const q = quotes.find((x) => x.text.toLowerCase().includes(key));
+  if (q) return { insurer, status: 'QUOTED', premium: q.premium, reason: '' };
+  const n = noQuote.find((x) => x.insurer.toLowerCase().includes(key));
+  if (n) return { insurer, status: 'NO_QUOTE', premium: '', reason: n.reason };
+  return { insurer, status: 'NOT_ON_PAGE', premium: '', reason: '' };
+}
+
+const csvQ = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
 async function save(page, ctx, outcome) {
   fs.mkdirSync(DETAILS, { recursive: true });
   const stamp = new Date().toISOString();
@@ -106,22 +166,35 @@ async function save(page, ctx, outcome) {
     JSON.stringify({ timestamp: stamp, ...ctx, ...outcome, url: page.url(), ariaFile }, null, 2)
   );
 
-  const header =
-    '\uFEFFtimestamp,category,excel_row,regno,status,no_quote_insurers,page_errors,price_hints,details_file\n';
-  if (!fs.existsSync(CSV)) fs.writeFileSync(CSV, header);
-  const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const columns = [
+    'timestamp', 'category', 'excel_row', 'regno',
+    'expected_insurer', 'expected_status', 'expected_premium', 'expected_reason',
+    'status', 'quoted_count', 'no_quote_count', 'plans_found',
+    'quoted_insurers', 'no_quote_insurers', 'anomalies', 'page_errors', 'details_file',
+  ];
+  if (!fs.existsSync(CSV)) fs.writeFileSync(CSV, '\uFEFF' + columns.join(',') + '\n');
+
+  const e = outcome.expected || {};
   const line = [
     stamp,
     ctx.category,
     ctx.excelRow,
     ctx.regno,
+    e.insurer ?? '',
+    e.status ?? '',
+    e.premium ?? '',
+    e.reason ?? '',
     outcome.status,
+    (outcome.quotes || []).length,
+    (outcome.noQuote || []).length,
+    outcome.plansFound ?? '',
+    (outcome.quotes || []).map((q) => `${q.insurer || '?'} ${q.premium}`.trim()).join('; '),
     (outcome.noQuote || []).map((x) => x.insurer).join('; '),
+    (outcome.anomalies || []).join('; '),
     (outcome.pageErrors || []).join(' | '),
-    (outcome.priceHints || []).join(' '),
     detailsFile,
   ]
-    .map(q)
+    .map(csvQ)
     .join(',');
   fs.appendFileSync(CSV, line + '\n');
 }
@@ -129,32 +202,45 @@ async function save(page, ctx, outcome) {
 export async function captureQuoteResult(page, ctx) {
   await waitForQuotesToSettle(page);
   const pageErrors = await getSeenErrors(page);
+  const quotes = await collectQuotes(page);
   const noQuote = await collectNoQuote(page);
-  const text = await page.evaluate(() => document.body.innerText);
-  const priceHints = [...new Set(text.match(/₹\s?[\d,]+(?:\.\d+)?/g) || [])]
-    .filter((p) => Number(p.replace(/[^\d.]/g, '')) > 0)
-    .slice(0, 10);
+  const bodyText = await page.evaluate(() => document.body.innerText);
+  const pf = bodyText.match(/(\d+)\s+plans?\s+found/i);
+  const plansFound = pf ? Number(pf[1]) : null;
+
+  const anomalies = [];
+  for (const q of quotes) {
+    if (q.idv && digits(q.idv) === 0) anomalies.push(`IDV_ZERO:${q.insurer || '?'}`);
+    if (!q.premium) anomalies.push(`NO_PREMIUM:${q.insurer || '?'}`);
+  }
+  if (plansFound !== null && plansFound !== quotes.length + noQuote.length) {
+    anomalies.push(`COUNT_MISMATCH:found=${plansFound},seen=${quotes.length + noQuote.length}`);
+  }
 
   const outcome = {
-    status: priceHints.length ? 'QUOTES_FOUND' : 'NO_QUOTES',
+    status: quotes.length ? 'QUOTES_FOUND' : 'NO_QUOTES',
     pageErrors,
+    quotes,
     noQuote,
-    priceHints,
+    plansFound,
+    anomalies,
+    expected: expectedStatus(ctx.insurer, quotes, noQuote),
   };
   await save(page, ctx, outcome);
+
   console.log(
-    `[quotes] ${ctx.regno}: ${outcome.status} | no-quote insurers: ${noQuote.length} | page errors: ${
-      pageErrors.length ? pageErrors.join(' | ') : 'none'
-    }`
+    `[quotes] ${ctx.regno}: ${outcome.status} | quoted: ${quotes.length} | no-quote: ${noQuote.length} | plans found: ${plansFound ?? '?'} | anomalies: ${anomalies.join('; ') || 'none'} | page errors: ${pageErrors.join(' | ') || 'none'}`
   );
+  if (outcome.expected) {
+    const e = outcome.expected;
+    console.log(`[insurer] ${e.insurer}: ${e.status}${e.premium ? ' ' + e.premium : ''}${e.reason ? ' | ' + e.reason : ''}`);
+  }
   return outcome;
 }
 
 export async function recordFailure(page, ctx, status, pageErrors) {
-  const outcome = { status, pageErrors, noQuote: [], priceHints: [] };
+  const outcome = { status, pageErrors, quotes: [], noQuote: [], plansFound: null, anomalies: [], expected: null };
   await save(page, ctx, outcome);
-  console.log(
-    `[quotes] ${ctx.regno}: ${status} | page errors: ${pageErrors.length ? pageErrors.join(' | ') : 'none'}`
-  );
+  console.log(`[quotes] ${ctx.regno}: ${status} | page errors: ${pageErrors.length ? pageErrors.join(' | ') : 'none'}`);
   return outcome;
 }
