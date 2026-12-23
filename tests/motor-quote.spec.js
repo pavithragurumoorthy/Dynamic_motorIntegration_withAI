@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { readRows } from '../utils/excel.js';
-import { pickOption } from '../utils/helpers.js';
+import { pickOption, resolveExpiry } from '../utils/helpers.js';
 import {
   startErrorWatch,
   getSeenErrors,
   captureQuoteResult,
   recordFailure,
 } from '../utils/quoteCapture.js';
+import { getFlow, runInsurerFlow } from '../flows/index.js';
 
 fs.mkdirSync('reports', { recursive: true });
 
@@ -28,6 +29,19 @@ if (!rows.length) {
 
 const clean = (arr) => arr.map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 25);
 
+// Excel "Expiry Date" -> previous policy end date field (label differs by flow)
+async function setPolicyExpiry(page, row) {
+  const iso = resolveExpiry(row.expirydate);
+  if (!iso) return; // blank: keep the date auto-filled from RC
+  const re = /^(Previous Policy End Date|Policy Expiry Date)/i;
+  const field = page.getByRole('textbox', { name: re }).or(page.getByLabel(re)).first();
+  await field.waitFor({ state: 'visible', timeout: 15000 });
+  await field.fill(iso);
+  await field.press('Tab');
+  await expect(field, `Policy end date did not accept ${iso}`).toHaveValue(iso);
+  console.log(`[expiry] ${row.regno}: policy end date set to ${iso}`);
+}
+
 // Owner-step fields: by label; falls back to the old positional order (name, mobile, email, addr1, addr2, addr3, pincode)
 async function fillOwner(page, label, value, fallbackIndex) {
   const byLabel = page.getByRole('textbox', { name: label });
@@ -37,14 +51,15 @@ async function fillOwner(page, label, value, fallbackIndex) {
   await target.fill(value);
 }
 
-for (const row of rows) {
+const onlyInsurer = (process.env.INSURER || '').toLowerCase();
+for (const row of rows.filter((r) => !onlyInsurer || (r.insurername || '').toLowerCase().includes(onlyInsurer))) {
   const category = useExcelProduct ? row.category : CATEGORY;
   const title = `Motor quote | ${category || '?'} | excel row ${row._excelRow} | ${row.regno}${
     row.insurername ? ' | ' + row.insurername : ''
   }`;
 
   test(title, async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(300_000);
     if (!category) throw new Error(`Product is blank for Excel row ${row._excelRow}`);
 
     const ctx = { category, excelRow: row._excelRow, regno: row.regno, insurer: row.insurername || '' };
@@ -114,6 +129,7 @@ for (const row of rows) {
 
       if (next === 'vehicle') {
         await expect(page.getByText(/Vehicle details fetched/i)).toBeVisible({ timeout: 30000 }).catch(() => {});
+        await setPolicyExpiry(page, row);
 
         const vcField2 = page.getByRole('combobox', { name: /vehicle category/i });
         if (await vcField2.count()) {
@@ -167,6 +183,7 @@ for (const row of rows) {
         await expect(page.getByText('Please select if a claim was filed')).toHaveCount(0);
       }
 
+      await setPolicyExpiry(page, row);
       await startErrorWatch(page);
       await continueBtn.click();
     }
@@ -236,5 +253,10 @@ for (const row of rows) {
     }
 
     await page.screenshot({ path: `reports/${row.regno}-${row.insurername || 'quotes'}.png`, fullPage: true });
+
+    // 7. Insurer-specific flow (one file per insurer in flows/): IDV change, covers, Buy Now
+    if (row.insurername && process.env.QUOTE_ONLY !== '1') {
+      await runInsurerFlow(page, ctx, row, getFlow(row.insurername), outcome);
+    }
   });
 }

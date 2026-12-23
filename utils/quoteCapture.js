@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { recordResult } from './results.js';
+import { redact } from '../ai/client.mjs';
 
 const OUT = 'reports';
 const DETAILS = path.join(OUT, 'quote-details');
@@ -13,6 +15,28 @@ const digits = (s) => Number(String(s || '').replace(/[^\d]/g, '')) || 0;
 
 // Install BEFORE clicking: records error text even if a toast disappears quickly
 export async function startErrorWatch(page) {
+  // keep a record of failing API calls (status >= 400): the portal only shows text like "Unprocessable Entity"
+  if (!page.__qaFailedCalls) {
+    page.__qaFailedCalls = [];
+    page.on('response', async (resp) => {
+      try {
+        if (resp.status() < 400) return;
+        const url = resp.url();
+        if (/google|gstatic|recaptcha|analytics|doubleclick|facebook|favicon/i.test(url)) return;
+        const req = resp.request();
+        const squash = (t) => String(t || '').replace(/\s+/g, ' ');
+        page.__qaFailedCalls.push({
+          status: resp.status(),
+          method: req.method(),
+          url: url.split('?')[0],
+          request: redact(squash(req.postData())).slice(0, 1500),
+          response: redact(squash(await resp.text().catch(() => ''))).slice(0, 800),
+        });
+      } catch {
+        // ignore
+      }
+    });
+  }
   await page.evaluate((sel) => {
     window.__seenErrors = new Set();
     const scan = () =>
@@ -51,13 +75,17 @@ async function counts(page) {
       buy: btns.filter((b) => /^\s*Buy Now\s*$/i.test(b.innerText || '')).length,
       noq: document.querySelectorAll('button[aria-label^="Why no quote"]').length,
       len: document.body.innerText.length,
+      found: (() => {
+        const m = document.body.innerText.match(/(\d+)\s+plans?\s+found/i);
+        return m ? Number(m[1]) : null;
+      })(),
       loading: !!document.querySelector('[role="progressbar"]'),
     };
   });
 }
 
 // Wait until quotes stop changing (some insurers answer late)
-async function waitForQuotesToSettle(page, maxMs = 90_000, stableFor = 5) {
+async function waitForQuotesToSettle(page, maxMs = 120_000, stableFor = 5) {
   let last = '';
   let stable = 0;
   const start = Date.now();
@@ -67,7 +95,8 @@ async function waitForQuotesToSettle(page, maxMs = 90_000, stableFor = 5) {
     const hasContent = c.buy + c.noq > 0;
     stable = sig === last && hasContent ? stable + 1 : 0;
     last = sig;
-    if (stable >= stableFor && !c.loading) return true;
+    const allIn = c.found === null || c.buy + c.noq >= c.found;
+    if (stable >= stableFor && !c.loading && allIn) return true;
     await sleep(1000);
   }
   return false;
@@ -139,7 +168,7 @@ function expectedStatus(insurer, quotes, noQuote) {
   if (!insurer) return null;
   const key = insurer.toLowerCase();
   const q = quotes.find((x) => x.text.toLowerCase().includes(key));
-  if (q) return { insurer, status: 'QUOTED', premium: q.premium, reason: '' };
+  if (q) return { insurer, status: 'QUOTED', premium: q.premium, idv: q.idv, reason: '' };
   const n = noQuote.find((x) => x.insurer.toLowerCase().includes(key));
   if (n) return { insurer, status: 'NO_QUOTE', premium: '', reason: n.reason };
   return { insurer, status: 'NOT_ON_PAGE', premium: '', reason: '' };
@@ -165,6 +194,30 @@ async function save(page, ctx, outcome) {
     detailsFile,
     JSON.stringify({ timestamp: stamp, ...ctx, ...outcome, url: page.url(), ariaFile }, null, 2)
   );
+
+  {
+    // one merged record per Excel row, read later by the Excel reporter
+    const e = outcome.expected || {};
+    recordResult(ctx.excelRow, {
+      run_time: stamp,
+      category: ctx.category,
+      regno: ctx.regno,
+      insurer: ctx.insurer || '',
+      quote_status: e.status || outcome.status,
+      quote_premium: e.premium || '',
+      quote_idv: e.idv || '',
+      quote_reason: e.reason || '',
+      quoted_count: (outcome.quotes || []).length,
+      no_quote_count: (outcome.noQuote || []).length,
+      plans_found: outcome.plansFound ?? '',
+      anomalies: (outcome.anomalies || []).join('; '),
+      page_errors: (outcome.pageErrors || []).join(' | '),
+      all_quotes: [
+        ...(outcome.quotes || []).map((q) => ({ insurer: q.insurer, status: 'QUOTED', premium: q.premium, idv: q.idv, reason: '' })),
+        ...(outcome.noQuote || []).map((x) => ({ insurer: x.insurer, status: 'NO_QUOTE', premium: '', idv: '', reason: x.reason || '' })),
+      ],
+    });
+  }
 
   const columns = [
     'timestamp', 'category', 'excel_row', 'regno',
@@ -225,8 +278,12 @@ export async function captureQuoteResult(page, ctx) {
     plansFound,
     anomalies,
     expected: expectedStatus(ctx.insurer, quotes, noQuote),
+    failedCalls: (page.__qaFailedCalls || []).slice(0, 10),
   };
   await save(page, ctx, outcome);
+  for (const fc of outcome.failedCalls) {
+    console.log(`[api] ${fc.status} ${fc.method} ${fc.url} | ${fc.response.slice(0, 300)}`);
+  }
 
   console.log(
     `[quotes] ${ctx.regno}: ${outcome.status} | quoted: ${quotes.length} | no-quote: ${noQuote.length} | plans found: ${plansFound ?? '?'} | anomalies: ${anomalies.join('; ') || 'none'} | page errors: ${pageErrors.join(' | ') || 'none'}`

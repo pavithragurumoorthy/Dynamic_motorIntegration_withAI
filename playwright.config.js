@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: './tests',
   timeout: 90_000,
   retries: 0,
-  reporter: [['list'], ['html', { open: 'never' }]],
+  reporter: [['./reporters/excel-report.mjs'], ['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'https://dynamicform.vizzainsurance.com',
     headless: true,
