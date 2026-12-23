@@ -10,13 +10,18 @@ const ALIASES = {
   name: 'ownername',
   customername: 'ownername',
   product: 'category',
+  idv: 'newidv',
 };
 
 const cellText = (v) => {
   if (v == null) return '';
   if (v instanceof Date) return v.toISOString().slice(0, 10);
   if (typeof v === 'object') {
-    return v.text ?? v.result ?? (v.richText ? v.richText.map((t) => t.text).join('') : String(v));
+    if (v.richText) return v.richText.map((t) => t.text).join('');
+    if ('result' in v) return cellText(v.result);
+    if (v.text != null) return cellText(v.text);
+    if (v.error) return '';
+    return String(v);
   }
   return String(v);
 };

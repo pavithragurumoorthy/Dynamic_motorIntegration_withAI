@@ -12,3 +12,13 @@ artifacts/
 tests/generated/.backup/
 
 .DS_Store
+
+data/royal-proposal.json
+recon/
+royal-kyc.zip
+test-results/
+
+data/royal-proposal.json
+recon/
+royal-kyc.zip
+test-results/

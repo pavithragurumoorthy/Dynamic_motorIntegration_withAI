@@ -22,7 +22,7 @@ if (!category) {
     console.log('Invalid choice');
     process.exit(1);
   }
-  headed = (await rl.question('Browser paakanuma? (y/N): ')).trim().toLowerCase() === 'y';
+  headed = (await rl.question('Do you want to see the browser? (y/N): ')).trim().toLowerCase() === 'y';
   rl.close();
 }
 
